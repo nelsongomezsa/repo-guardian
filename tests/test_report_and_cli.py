@@ -68,6 +68,8 @@ def test_cli_end_to_end_without_ai(vulnerable_repo, tmp_path):
 def test_cli_exclude_paths(vulnerable_repo, tmp_path):
     out = tmp_path / "informe"
     args = ["scan", str(vulnerable_repo), "--no-ai", "--no-history", "-o", str(out), "-f", "md"]
-    result = CliRunner().invoke(app, [*args, "-x", "api", "-x", "web", "-x", "config.env", "--fail-on", "low"])
+    result = CliRunner().invoke(
+        app, [*args, "-x", "api", "-x", "web", "-x", "config.env", "-x", "requirements.txt", "--fail-on", "low"]
+    )
     assert result.exit_code == 0, result.output
     assert "Sin hallazgos" in result.output or "Total** | **0" in out.with_suffix(".md").read_text()
