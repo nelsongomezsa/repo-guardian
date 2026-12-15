@@ -1,4 +1,4 @@
-# Informe de seguridad · repo-guardian
+# Informe de seguridad · VigIA
 
 - **Repositorio:** `tests/fixtures/vulnerable-app`
 - **Fecha:** 15/12/2026 04:15 UTC
@@ -89,4 +89,4 @@ localStorage.setItem("authToken", token);
 ```
 
 ---
-Generado con repo-guardian 0.1.0. Escanea solo repositorios propios o con permiso.
+Generado con VigIA 0.1.0. Escanea solo repositorios propios o con permiso.

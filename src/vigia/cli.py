@@ -1,4 +1,4 @@
-"""Interfaz de línea de comandos: repo-guardian scan <ruta o URL>."""
+"""Interfaz de línea de comandos: vigia scan <ruta o URL>."""
 
 from __future__ import annotations
 
@@ -136,11 +136,11 @@ def _write(result: ScanResult, out: Path, fmt: Fmt) -> list[Path]:
 @app.command()
 def version() -> None:
     """Muestra la versión."""
-    typer.echo(f"repo-guardian {__version__}")
+    typer.echo(f"VigIA {__version__}")
 
 
 def main() -> None:  # punto de entrada del paquete
-    app(prog_name="repo-guardian")
+    app(prog_name="vigia")
 
 
 if __name__ == "__main__":

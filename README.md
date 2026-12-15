@@ -1,12 +1,14 @@
-# repo-guardian
+# VigIA
+
+*Vigía + IA: el que vigila la seguridad de tu código.*
 
 **Auditor de seguridad de repositorios con IA.** Combina tres escáneres de código abierto (Semgrep, Gitleaks y osv-scanner) y usa la API de Claude para explicar cada hallazgo en lenguaje claro, estimar su gravedad real y proponer cómo arreglarlo.
 
-[![CI](https://github.com/nelsongomezsa/repo-guardian/actions/workflows/ci.yml/badge.svg)](https://github.com/nelsongomezsa/repo-guardian/actions/workflows/ci.yml)
+[![CI](https://github.com/nelsongomezsa/vigia/actions/workflows/ci.yml/badge.svg)](https://github.com/nelsongomezsa/vigia/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-![Informe HTML de repo-guardian](docs/captura-informe.png)
+![Informe HTML de VigIA](docs/captura-informe.png)
 
 > ⚠️ **Uso responsable:** escanea solo repositorios propios o con permiso por escrito del propietario.
 
@@ -14,7 +16,7 @@
 
 Los escáneres de seguridad encuentran muchos posibles fallos, pero su salida es técnica, está en inglés y mezcla problemas graves con falsos positivos. Un equipo pequeño no tiene tiempo de revisar cada aviso uno a uno.
 
-repo-guardian ejecuta los escáneres, une sus resultados en un único informe y, opcionalmente, pide a Claude que actúe como analista de AppSec: qué es cada fallo, qué podría hacer un atacante, si parece un falso positivo y cómo se corrige.
+VigIA ejecuta los escáneres, une sus resultados en un único informe y, opcionalmente, pide a Claude que actúe como analista de AppSec: qué es cada fallo, qué podría hacer un atacante, si parece un falso positivo y cómo se corrige.
 
 ## Qué detecta
 
@@ -24,7 +26,7 @@ repo-guardian ejecuta los escáneres, une sus resultados en un único informe y,
 | **Gitleaks** | Secretos en los ficheros **y en todo el historial de git** | Claves de API, tokens de Stripe, AWS, GitHub… |
 | **osv-scanner** | Dependencias con vulnerabilidades conocidas (CVE) | `requests 2.19.0` → actualizar a `2.20.0` |
 
-Las reglas de Semgrep están en [`src/repo_guardian/rules`](src/repo_guardian/rules), escritas en español y mapeadas a CWE y OWASP Top 10, para que funcione sin conexión con el registro de Semgrep.
+Las reglas de Semgrep están en [`src/vigia/rules`](src/vigia/rules), escritas en español y mapeadas a CWE y OWASP Top 10, para que funcione sin conexión con el registro de Semgrep.
 
 ## Cómo funciona
 
@@ -60,8 +62,8 @@ Una herramienta de seguridad tiene que dar ejemplo:
 
 ```bash
 brew install semgrep gitleaks osv-scanner
-git clone https://github.com/nelsongomezsa/repo-guardian.git
-cd repo-guardian
+git clone https://github.com/nelsongomezsa/vigia.git
+cd vigia
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -e .
 ```
@@ -70,14 +72,14 @@ pip install -r requirements.txt -e .
 
 ```bash
 # Gratis, solo escáneres
-repo-guardian scan ~/Proyectos/mi-app --no-ai
+vigia scan ~/Proyectos/mi-app --no-ai
 
 # Con clasificación de Claude
 export ANTHROPIC_API_KEY=...        # nunca la escribas en el código
-repo-guardian scan https://github.com/usuario/repo -o informes/mi-repo
+vigia scan https://github.com/usuario/repo -o informes/mi-repo
 
 # En CI: falla si hay algo alto o crítico, ignorando una carpeta
-repo-guardian scan . --fail-on high --exclude tests/fixtures
+vigia scan . --fail-on high --exclude tests/fixtures
 ```
 
 | Opción | Para qué sirve |
@@ -99,13 +101,13 @@ permissions:
   contents: read
   security-events: write
 jobs:
-  repo-guardian:
+  vigia:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - id: guardian
-        uses: nelsongomezsa/repo-guardian@main
+        uses: nelsongomezsa/vigia@main
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}   # opcional
           fail-on: high

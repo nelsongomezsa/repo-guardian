@@ -22,7 +22,7 @@ def resolve(target: str) -> Iterator[Path]:
         if not _GITHUB_URL.match(target):
             raise GuardianError("Solo se aceptan URLs de repositorios de GitHub (https://github.com/usuario/repo).")
         git = require("git")
-        tmp = Path(tempfile.mkdtemp(prefix="repo-guardian-"))
+        tmp = Path(tempfile.mkdtemp(prefix="vigia-"))
         try:
             # Clon completo (sin --depth) para que Gitleaks revise también el historial.
             run([git, "clone", "--quiet", "--", target, str(tmp / "repo")], cwd=tmp, timeout=300)

@@ -3,7 +3,7 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "repo-guardian"
+name = "vigia"
 version = "0.1.0"
 description = "Auditor de seguridad de repositorios con IA: Semgrep, Gitleaks y osv-scanner, clasificados con la API de Claude."
 readme = "README.md"
@@ -21,13 +21,13 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-repo-guardian = "repo_guardian.cli:main"
+vigia = "vigia.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-repo_guardian = ["rules/*.yml", "report/templates/*.j2"]
+vigia = ["rules/*.yml", "report/templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

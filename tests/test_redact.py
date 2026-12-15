@@ -1,4 +1,4 @@
-from repo_guardian.redact import redact_secret, redact_text
+from vigia.redact import redact_secret, redact_text
 
 
 def test_redact_secret_keeps_only_prefix():

@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from repo_guardian.errors import GuardianError
-from repo_guardian.models import Category, Finding, Severity
-from repo_guardian.triage import triage
+from vigia.errors import GuardianError
+from vigia.models import Category, Finding, Severity
+from vigia.triage import triage
 
 SECRET = "sk_test_51HxQ2bF8yZpLmN7vR4tK9wQ3eJ6aD1cX0sV5uB2nM8gH4jP7k"  # gitleaks:allow (clave falsa de prueba)
 

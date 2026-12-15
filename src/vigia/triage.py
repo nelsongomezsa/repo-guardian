@@ -19,7 +19,7 @@ from .errors import GuardianError
 from .models import Finding, Triage
 from .redact import redact_text
 
-DEFAULT_MODEL = os.environ.get("REPO_GUARDIAN_MODEL", "claude-haiku-4-5")
+DEFAULT_MODEL = os.environ.get("VIGIA_MODEL", "claude-haiku-4-5")
 BATCH_SIZE = 8
 
 SYSTEM_PROMPT = """Eres un analista de seguridad de aplicaciones (AppSec) que revisa hallazgos de escáneres automáticos (Semgrep, Gitleaks y osv-scanner) para un equipo de desarrollo.

@@ -74,7 +74,7 @@ def to_sarif(result: ScanResult) -> str:
         "version": "2.1.0",
         "runs": [
             {
-                "tool": {"driver": {"name": "repo-guardian", "version": __version__, "rules": list(rules.values())}},
+                "tool": {"driver": {"name": "VigIA", "version": __version__, "rules": list(rules.values())}},
                 "results": results,
             }
         ],

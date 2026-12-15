@@ -4,11 +4,11 @@ import shutil
 import pytest
 from typer.testing import CliRunner
 
-from repo_guardian import report
-from repo_guardian.cli import app
-from repo_guardian.errors import GuardianError
-from repo_guardian.models import Category, Finding, ScanResult, Severity, Triage
-from repo_guardian.target import resolve
+from vigia import report
+from vigia.cli import app
+from vigia.errors import GuardianError
+from vigia.models import Category, Finding, ScanResult, Severity, Triage
+from vigia.target import resolve
 
 
 def sample_result() -> ScanResult:

@@ -28,7 +28,7 @@ jobs:
       - name: Tests
         run: pytest -q
 
-  # repo-guardian se audita a sí mismo en cada cambio (sin IA: no necesita secretos).
+  # VigIA se audita a sí mismo en cada cambio (sin IA: no necesita secretos).
   self-scan:
     runs-on: ubuntu-latest
     permissions:

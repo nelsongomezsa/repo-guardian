@@ -1,4 +1,4 @@
-name: repo-guardian
+name: VigIA
 description: Auditoría de seguridad del repositorio (Semgrep, Gitleaks y osv-scanner) con clasificación opcional por la API de Claude.
 author: Nelson Gómez Sánchez
 branding:
@@ -36,7 +36,7 @@ runs:
       with:
         python-version: "3.12"
 
-    - name: Instalar repo-guardian y escáneres (versiones fijadas y checksums verificados)
+    - name: Instalar VigIA y escáneres (versiones fijadas y checksums verificados)
       shell: bash
       run: |
         set -euo pipefail
@@ -60,13 +60,13 @@ runs:
         EXCLUDE: ${{ inputs.exclude }}
       run: |
         set -uo pipefail
-        out="$RUNNER_TEMP/repo-guardian/informe"
+        out="$RUNNER_TEMP/vigia/informe"
         args=(scan "$GITHUB_WORKSPACE" --out "$out" --max-findings "$MAX_FINDINGS")
         [ -z "$ANTHROPIC_API_KEY" ] && args+=(--no-ai)
         [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
         IFS=',' read -ra paths <<< "$EXCLUDE"
         for p in "${paths[@]}"; do [ -n "$p" ] && args+=(--exclude "$p"); done
-        repo-guardian "${args[@]}"
+        vigia "${args[@]}"
         code=$?
         cat "$out.md" >> "$GITHUB_STEP_SUMMARY"
         echo "sarif=$out.sarif" >> "$GITHUB_OUTPUT"

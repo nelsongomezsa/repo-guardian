@@ -1,4 +1,6 @@
-# Cómo funciona repo-guardian
+# Cómo funciona VigIA
+
+El nombre viene de *vigía* (el que vigila) + *IA*.
 
 Este documento explica el proyecto de principio a fin: qué hace cada parte, por qué está hecha así y qué preguntas podrían hacerte sobre él.
 

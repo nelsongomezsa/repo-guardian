@@ -1,4 +1,4 @@
-"""App de ejemplo con fallos a propósito (para probar repo-guardian)."""
+"""App de ejemplo con fallos a propósito (para probar VigIA)."""
 import hashlib
 import sqlite3
 import subprocess

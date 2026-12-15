@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from repo_guardian.models import Category, Severity
-from repo_guardian.scanners import gitleaks, osv, semgrep
+from vigia.models import Category, Severity
+from vigia.scanners import gitleaks, osv, semgrep
 
 from .conftest import DATA
 
