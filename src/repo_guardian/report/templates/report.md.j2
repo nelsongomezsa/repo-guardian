@@ -1,0 +1,53 @@
+# Informe de seguridad · repo-guardian
+
+- **Repositorio:** `{{ r.target }}`
+- **Fecha:** {{ generated }}
+- **Escáneres:** {{ r.tools_run | join(", ") or "ninguno" }}{% if r.tools_skipped %} · omitidos: {% for k, v in r.tools_skipped.items() %}{{ k }} ({{ v }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+
+- **Clasificación con IA:** {% if r.ai_used %}sí ({{ r.ai_model }}){% else %}no{% endif %}
+
+
+## Resumen
+
+| Severidad | Hallazgos |
+|---|---|
+{% for s in severities %}
+| {{ s.label }} | {{ counts[s] }} |
+{% endfor %}
+| **Total** | **{{ total }}** |
+
+{% if not findings %}
+No se ha encontrado ningún problema. 🎉
+{% endif %}
+{% for f in findings %}
+## {{ loop.index }}. [{{ f.effective_severity.label }}] {{ f.title }}
+
+- **Dónde:** `{{ f.location }}`
+- **Herramienta:** {{ f.tool }} · regla `{{ f.rule_id }}`{% if f.cwe %} · {{ f.cwe | join(", ") }}{% endif %}
+
+{% if f.package %}
+- **Paquete:** {{ f.package }} {{ f.installed_version }}{% if f.fixed_version %} → actualizar a {{ f.fixed_version }}{% endif %}
+
+{% endif %}
+{% if f.snippet %}
+```
+{{ f.snippet }}
+```
+{% endif %}
+{% if f.triage %}
+**Qué pasa:** {{ f.triage.explanation }}
+
+**Probabilidad de falso positivo:** {{ f.triage.false_positive_likelihood }}
+
+**Cómo arreglarlo:**
+
+{{ f.triage.fix }}
+
+{% if f.triage.references %}
+**Referencias:** {{ f.triage.references | join(" · ") }}
+{% endif %}
+{% endif %}
+
+{% endfor %}
+---
+Generado con repo-guardian {{ version }}. Escanea solo repositorios propios o con permiso.

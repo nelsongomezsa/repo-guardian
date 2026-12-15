@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Informe de seguridad · {{ r.target }}</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#f8fafc; --card:#fff; --accent:#0f766e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 60px; }
+  header h1 { margin:0 0 4px; font-size: 26px; letter-spacing:-.01em; }
+  header p { margin: 2px 0; color: var(--muted); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .grid { display:grid; grid-template-columns: 220px 1fr; gap: 20px; margin: 28px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .total { font-size: 44px; font-weight: 700; line-height:1; }
+  .total small { display:block; font-size: 13px; font-weight: 500; color:var(--muted); margin-top:6px; }
+  .bar { display:grid; grid-template-columns: 90px 1fr 32px; align-items:center; gap:10px; margin: 6px 0; font-size: 14px; }
+  .bar .track { height: 10px; background:#f1f5f9; border-radius: 6px; overflow:hidden; }
+  .bar .fill { height:100%; border-radius:6px; }
+  .bar b { text-align:right; }
+  .finding { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--sev); border-radius:10px; padding:16px 18px; margin: 14px 0; }
+  .finding h3 { margin:0 0 6px; font-size: 16px; }
+  .pill { display:inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight:600; color:#fff; background:var(--sev); margin-right:6px; vertical-align: 1px; }
+  .meta { color:var(--muted); font-size: 13px; margin-bottom: 8px; }
+  pre { background:#0f172a; color:#e2e8f0; padding: 12px 14px; border-radius: 8px; overflow:auto; white-space: pre-wrap; }
+  .ai { background:#f0fdfa; border:1px solid #ccfbf1; border-radius:8px; padding: 10px 14px; margin-top: 10px; }
+  .ai h4 { margin: 6px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing:.04em; color: var(--accent); }
+  .ai p { margin: 0 0 6px; }
+  .empty { text-align:center; padding: 40px; color: var(--muted); }
+  footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Informe de seguridad</h1>
+    <p><code>{{ r.target }}</code></p>
+    <p>{{ generated }} · Escáneres: {{ r.tools_run | join(", ") or "ninguno" }}{% if r.tools_skipped %} · Omitidos: {% for k, v in r.tools_skipped.items() %}{{ k }} ({{ v }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %} · IA: {% if r.ai_used %}{{ r.ai_model }}{% else %}no{% endif %}</p>
+  </header>
+
+  <section class="grid">
+    <div class="card"><div class="total">{{ total }}<small>hallazgos en total</small></div></div>
+    <div class="card">
+      {% for s in severities %}
+      <div class="bar">
+        <span>{{ s.label }}</span>
+        <span class="track"><span class="fill" style="display:block;width:{{ (counts[s] / max_count * 100) | round(1) }}%;background:{{ colors[s.value] }}"></span></span>
+        <b>{{ counts[s] }}</b>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if not findings %}
+  <div class="card empty">No se ha encontrado ningún problema.</div>
+  {% endif %}
+
+  {% for f in findings %}
+  <article class="finding" style="--sev: {{ colors[f.effective_severity.value] }}">
+    <h3><span class="pill">{{ f.effective_severity.label }}</span>{{ f.title }}</h3>
+    <div class="meta">
+      <code>{{ f.location }}</code> · {{ f.tool }} · <code>{{ f.rule_id }}</code>{% if f.cwe %} · {{ f.cwe | join(", ") }}{% endif %}
+      {% if f.package %} · {{ f.package }} {{ f.installed_version }}{% if f.fixed_version %} → {{ f.fixed_version }}{% endif %}{% endif %}
+    </div>
+    {% if f.snippet %}<pre>{{ f.snippet }}</pre>{% endif %}
+    {% if f.triage %}
+    <div class="ai">
+      <h4>Qué pasa</h4><p>{{ f.triage.explanation }}</p>
+      <h4>Cómo arreglarlo</h4><pre>{{ f.triage.fix }}</pre>
+      <p class="meta">Probabilidad de falso positivo: {{ f.triage.false_positive_likelihood }}{% if f.triage.references %} · {{ f.triage.references | join(" · ") }}{% endif %}</p>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+
+  <footer>Generado con repo-guardian {{ version }}. Escanea solo repositorios propios o con permiso por escrito.</footer>
+</div>
+</body>
+</html>
