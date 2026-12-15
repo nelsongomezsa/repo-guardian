@@ -1,0 +1,73 @@
+name: repo-guardian
+description: Auditoría de seguridad del repositorio (Semgrep, Gitleaks y osv-scanner) con clasificación opcional por la API de Claude.
+author: Nelson Gómez Sánchez
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  anthropic-api-key:
+    description: API key de Anthropic (guárdala como secreto del repo). Si se deja vacía, el informe se genera sin IA.
+    required: false
+    default: ""
+  fail-on:
+    description: Falla el job si hay hallazgos de esta severidad o mayor (critical, high, medium, low). Vacío = nunca falla.
+    required: false
+    default: "critical"
+  exclude:
+    description: Rutas que se ignoran, separadas por comas (p. ej. tests/fixtures,docs).
+    required: false
+    default: ""
+  max-findings:
+    description: Máximo de hallazgos que se envían a la IA.
+    required: false
+    default: "30"
+
+outputs:
+  sarif:
+    description: Ruta del informe SARIF generado.
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Instalar Python
+      uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+      with:
+        python-version: "3.12"
+
+    - name: Instalar repo-guardian y escáneres (versiones fijadas y checksums verificados)
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install --quiet "${{ github.action_path }}" "semgrep==1.189.0"
+        mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP/bin"
+        curl -sSfL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+        echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  gitleaks.tgz" | sha256sum -c -
+        tar xzf gitleaks.tgz gitleaks
+        curl -sSfL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v1.9.2/osv-scanner_linux_amd64
+        echo "d6af4b67fa5de658598bd2d445efb99e90d1734b3146962418719c4350ecb74b  osv-scanner" | sha256sum -c -
+        chmod +x gitleaks osv-scanner
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+    - name: Escanear
+      id: scan
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        MAX_FINDINGS: ${{ inputs.max-findings }}
+        EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        set -uo pipefail
+        out="$RUNNER_TEMP/repo-guardian/informe"
+        args=(scan "$GITHUB_WORKSPACE" --out "$out" --max-findings "$MAX_FINDINGS")
+        [ -z "$ANTHROPIC_API_KEY" ] && args+=(--no-ai)
+        [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+        IFS=',' read -ra paths <<< "$EXCLUDE"
+        for p in "${paths[@]}"; do [ -n "$p" ] && args+=(--exclude "$p"); done
+        repo-guardian "${args[@]}"
+        code=$?
+        cat "$out.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "sarif=$out.sarif" >> "$GITHUB_OUTPUT"
+        exit $code
