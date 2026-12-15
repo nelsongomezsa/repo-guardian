@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "source": {"path": "/repo/requirements.txt", "type": "lockfile"},
+      "packages": [
+        {
+          "package": {"name": "requests", "version": "2.19.0", "ecosystem": "PyPI"},
+          "vulnerabilities": [
+            {
+              "id": "GHSA-x84v-xcm2-53pg",
+              "aliases": ["CVE-2018-18074"],
+              "summary": "Insufficiently Protected Credentials in Requests",
+              "affected": [{"package": {"name": "requests", "ecosystem": "PyPI"}, "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "2.20.0"}]}]}],
+              "database_specific": {"severity": "HIGH", "cwe_ids": ["CWE-522"]}
+            },
+            {
+              "id": "PYSEC-2018-28",
+              "aliases": ["CVE-2018-18074", "GHSA-x84v-xcm2-53pg"],
+              "summary": "Duplicate advisory",
+              "affected": []
+            }
+          ],
+          "groups": [{"ids": ["GHSA-x84v-xcm2-53pg", "PYSEC-2018-28"], "aliases": ["CVE-2018-18074", "GHSA-x84v-xcm2-53pg", "PYSEC-2018-28"], "max_severity": "7.5"}]
+        }
+      ]
+    }
+  ]
+}

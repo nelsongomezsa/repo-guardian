@@ -1,0 +1,53 @@
+rules:
+  - id: java-sql-injection-concat
+    languages: [java]
+    severity: ERROR
+    message: Consulta SQL concatenada con variables. Usa PreparedStatement con parámetros o JPA con :parametros.
+    metadata: {cwe: ["CWE-89: SQL Injection"], owasp: "A03:2021 Injection"}
+    pattern-either:
+      - pattern: (java.sql.Statement $S).executeQuery("..." + $X)
+      - pattern: (java.sql.Statement $S).executeUpdate("..." + $X)
+      - pattern: (java.sql.Statement $S).execute("..." + $X)
+      - pattern: $EM.createQuery("..." + $X, ...)
+      - pattern: $EM.createNativeQuery("..." + $X, ...)
+  - id: java-weak-hash
+    languages: [java]
+    severity: WARNING
+    message: MD5 o SHA-1 son débiles. Para contraseñas usa BCryptPasswordEncoder o Argon2.
+    metadata: {cwe: ["CWE-328: Use of Weak Hash"], owasp: "A02:2021 Cryptographic Failures"}
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA1")
+  - id: java-insecure-random
+    languages: [java]
+    severity: WARNING
+    message: java.util.Random no es seguro para tokens o contraseñas. Usa SecureRandom.
+    metadata: {cwe: ["CWE-338: Weak PRNG"], owasp: "A02:2021 Cryptographic Failures"}
+    pattern: new java.util.Random(...)
+  - id: java-spring-csrf-disabled
+    languages: [java]
+    severity: INFO
+    message: CSRF desactivado. Es correcto en una API REST sin cookies (JWT en cabecera), pero revísalo si usas sesión.
+    metadata: {cwe: ["CWE-352: Cross-Site Request Forgery"], owasp: "A01:2021 Broken Access Control"}
+    pattern-either:
+      - pattern: $H.csrf().disable()
+      - pattern: $H.csrf($C -> $C.disable())
+      - pattern: $H.csrf(AbstractHttpConfigurer::disable)
+  - id: java-cors-wildcard
+    languages: [java]
+    severity: WARNING
+    message: CORS abierto a cualquier origen. Define una lista blanca de orígenes permitidos.
+    metadata: {cwe: ["CWE-942: Permissive CORS Policy"], owasp: "A05:2021 Security Misconfiguration"}
+    pattern-either:
+      - pattern: '@CrossOrigin(origins = "*")'
+      - pattern: $C.addAllowedOrigin("*")
+      - pattern: $C.allowedOrigins("*")
+  - id: java-hardcoded-jwt-secret
+    languages: [java]
+    severity: ERROR
+    message: Clave de firma de JWT escrita en el código. Léela de configuración externa o de una variable de entorno.
+    metadata: {cwe: ["CWE-798: Hard-coded Credentials"], owasp: "A07:2021 Identification and Authentication Failures"}
+    pattern-either:
+      - pattern: Keys.hmacShaKeyFor("...".getBytes(...))
+      - pattern: $B.signWith($ALG, "...")

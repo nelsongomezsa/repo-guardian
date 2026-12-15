@@ -1,0 +1,24 @@
+rules:
+  - id: dockerfile-run-as-root
+    languages: [dockerfile]
+    severity: INFO
+    message: La imagen no define un usuario sin privilegios (USER). Si alguien compromete el contenedor, tendrá permisos de root.
+    metadata: {cwe: ["CWE-250: Execution with Unnecessary Privileges"], owasp: "A05:2021 Security Misconfiguration"}
+    patterns:
+      - pattern: FROM $IMG
+      - pattern-not-inside: |
+          FROM $IMG
+          ...
+          USER $U
+  - id: gha-pull-request-target-checkout
+    languages: [yaml]
+    severity: ERROR
+    message: Workflow con pull_request_target que hace checkout del código del PR. Un PR malicioso puede robar los secretos del repo.
+    metadata: {cwe: ["CWE-829: Inclusion of Functionality from Untrusted Control Sphere"], owasp: "A08:2021 Software and Data Integrity Failures"}
+    patterns:
+      - pattern-inside: |
+          on:
+            ...
+            pull_request_target: ...
+          ...
+      - pattern: "ref: ${{ github.event.pull_request.head.sha }}"
