@@ -45,6 +45,6 @@ jobs:
           exclude: tests/fixtures
       - name: Subir resultados a GitHub Code Scanning
         if: always() && steps.guardian.outputs.sarif != ''
-        uses: github/codeql-action/upload-sarif@df409f7d9260372bd5f19e5b04e83cb3c43714ae # v3.27.9
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: ${{ steps.guardian.outputs.sarif }}
